@@ -1,0 +1,28 @@
+# Publishes site/ to https://obliviex.github.io/nod/.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/website.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Browsers keep these files for a while; a new address per version gets the new ones.
+      - run: sed -i -E "s#(\./(style\.css|site\.js|img/[a-z-]+\.png))#\1?v=${GITHUB_SHA::8}#g" site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

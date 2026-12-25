@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nod: unlock your Mac with your face</title>
+<meta name="description" content="A free Mac app that unlocks your Mac when it sees you. Your face and password stay on your Mac.">
+<meta property="og:title" content="Nod">
+<meta property="og:description" content="Look at your Mac and it unlocks.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://obliviex.github.io/nod/">
+<meta name="theme-color" content="#04131c">
+<link rel="icon" type="image/png" href="./img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="logo" href="#top"><img src="./img/icon.png" width="36" height="36" alt="">Nod</a>
+  <nav aria-label="Main"><a href="#try">Try it</a><a href="#features">Features</a><a href="#safe">Safety</a><a href="#start">Start</a><a href="#faq">FAQ</a></nav>
+  <a class="btn small" href="https://github.com/Obliviex/nod">GitHub</a>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <svg class="face hello" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="ring" cx="50" cy="50" r="45"/>
+      <g class="look"><path class="eyes" d="M36.5 38v7M63.5 38v7"/><path class="smile" d="M33 60q17 15 34 0"/></g>
+    </svg>
+    <h1 data-blur>Look at your Mac. <em>It's open.</em></h1>
+    <p data-blur>Nod sees you at the lock screen and types your password for you. Your face never leaves your Mac.</p>
+    <div class="get">
+      <a class="btn" href="https://github.com/Obliviex/nod/releases/latest/download/Nod.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg> Get it for Mac</a>
+      <a class="btn quiet" href="#try">See how it works</a>
+    </div>
+    <small data-blur>Free. Needs a Mac with Apple Silicon (M1 or newer), macOS 26 or later and a camera.</small>
+  </section>
+
+  <section class="try" id="try">
+    <h2 data-blur>Who's <em>looking?</em></h2>
+    <div class="who" role="group" aria-label="Who is looking at the Mac">
+      <button data-who="you" aria-pressed="true">You</button>
+      <button data-who="other" aria-pressed="false">Someone else</button>
+      <button data-who="photo" aria-pressed="false">A photo of you</button>
+    </div>
+    <div class="screen" data-state="locked" aria-hidden="true">
+      <div class="desk"><div class="win back"></div><div class="win"><i></i><p></p><p></p><p></p><p></p><p></p></div><div class="dock"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="lock"><span>Monday, June 9</span><b>9:41</b></div>
+      <div class="pill"><svg class="face" viewBox="0 0 100 100"><circle class="ring" cx="50" cy="50" r="45"/><circle class="arc" cx="50" cy="50" r="45"/><g class="look"><path class="eyes" d="M36.5 38v7M63.5 38v7"/><path class="smile" d="M33 60q17 15 34 0"/><path class="frown" d="M33 68q17 -13 34 0"/></g></svg><span></span></div>
+    </div>
+    <p class="says" role="status">Nod is looking.</p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="feature">
+      <div>
+        <h2 data-blur>You, with glasses, and <em>whoever you trust.</em></h2>
+        <p data-blur>Roll your head in a circle once and Nod knows you. Add another look for glasses or a hat, or add someone else and turn them off again later. Adding anyone takes Touch ID or your password.</p>
+      </div>
+      <img src="./img/faces.png" width="1040" height="1464" loading="lazy" alt="Nod's Faces page with Sam, Sam with glasses, and Alex turned off">
+    </div>
+    <div class="feature">
+      <img src="./img/recognition.png" width="1040" height="1464" loading="lazy" alt="Nod's Recognition page, with how alike a face has to be and how strictly it checks for photos">
+      <div>
+        <h2 data-blur>As picky as <em>you want.</em></h2>
+        <p data-blur>Choose how alike a face has to be, and how hard Nod checks that it's a real one. Out of the box it waits for a blink or a small turn of your head.</p>
+        <p data-blur>You can also let it work only on your own Wi-Fi, or only near places you choose.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="safe" id="safe">
+    <h2 data-blur>Handy, not <em>extra safe.</em></h2>
+    <div class="cards">
+      <article data-blur><h3>What it can't do</h3><p>A Mac's camera sees a flat picture. A good video of you, or someone who looks a lot like you, could get in. Touch ID is safer, so use that if your Mac holds something serious.</p></article>
+      <article data-blur><h3>What stays on your Mac</h3><p>Everything. Your face is kept as numbers, never pictures. It's encrypted together with your password, with a key only your Mac's security chip can open. Nod only goes online to look for a new version.</p></article>
+      <article data-blur><h3>What stops guessing</h3><p>If your Mac doesn't accept the password, Nod stops trying until you unlock it yourself. And it asks for Touch ID or your password each time it starts.</p></article>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <h2 data-blur>Ready in <em>a few minutes.</em></h2>
+    <div>
+      <ol>
+        <li data-blur><strong>Get the app.</strong> Open the DMG and drag Nod into Applications.</li>
+        <li data-blur><strong>Allow it once.</strong> The first time, macOS will say it can't verify the developer. Close that message, go to System Settings, then Privacy &amp; Security, scroll down and choose Open Anyway.</li>
+        <li data-blur><strong>Let Nod meet you.</strong> It walks you through the camera, your face, your Mac password and Accessibility, which lets it type at the lock screen.</li>
+        <li data-blur><strong>Lock and look.</strong> Press Control, Command and Q, press any key, then look at the camera and blink.</li>
+      </ol>
+      <div class="get"><a class="btn" href="https://github.com/Obliviex/nod/releases/latest/download/Nod.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg> Get it for Mac</a></div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2 data-blur>Good <em>questions.</em></h2>
+    <div>
+      <details data-blur><summary>Is it free?</summary><p>Yes. There's no account and no ads.</p></details>
+      <details data-blur><summary>Why does it need my Mac password?</summary><p>macOS doesn't let apps unlock it any other way, so Nod types your password at the lock screen for you. It's saved encrypted on your Mac and is only read at the moment it's typed.</p></details>
+      <details data-blur><summary>Can I still use my password or Touch ID?</summary><p>Yes, always. Nod only adds another way in.</p></details>
+      <details data-blur><summary>Why does my Mac say it can't verify the app?</summary><p>macOS shows that message for apps that aren't registered with Apple, which costs $99 a year. You only have to allow the app once: go to System Settings, then Privacy &amp; Security, and choose Open Anyway.</p></details>
+      <details data-blur><summary>How does it update?</summary><p>It downloads new versions in the background, and its menu says Restart to Update when one is ready. macOS then asks you to allow the camera and Accessibility again. If Nod is already in the Accessibility list, remove it with the minus button and add it again.</p></details>
+      <details data-blur><summary>How do I remove it?</summary><p>Open Nod's settings, go to Privacy and choose Delete everything. Then quit Nod from the menu bar and move it to the Trash.</p></details>
+      <details data-blur><summary>What is it built on?</summary><p>Nod is inspired by <a href="https://github.com/jonnyoo/glance">Glance</a> by Jonathan Zhou, an open source app, and uses its way of working at the lock screen. It recognizes faces with <a href="https://huggingface.co/fal/AuraFace-v1">AuraFace</a> by fal.</p></details>
+    </div>
+  </section>
+</main>
+<footer><span>Nod</span><a href="https://obliviex.github.io/">More apps by Obliviex</a></footer>
+<script type="module" src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Nod</string>
+<key>CFBundleIdentifier</key><string>io.github.obliviex.nod</string>
+<key>CFBundleExecutable</key><string>Nod</string>
+<key>CFBundleIconFile</key><string>icon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.2.0</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>LSUIElement</key><true/>
+<key>NSCameraUseContinuityCameraDeviceType</key><true/>
+<key>NSCameraUsageDescription</key><string>Nod looks for your face to unlock your Mac. Pictures are never saved.</string>
+<key>NSLocationUsageDescription</key><string>Nod uses this to know if you're in a place you trust. It stays on this Mac.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Nod uses this to know if you're in a place you trust. It stays on this Mac.</string>
+</dict></plist>
