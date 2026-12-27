@@ -16,6 +16,7 @@ It's handy, not extra safe: a good video of you, or someone who looks a lot like
 - `Faces.swift`: finding and comparing faces, and telling a face from a photo
 - `Vault.swift`: keeps faces and the password encrypted
 - `Camera.swift`, `Places.swift`: the camera, and trusted places
+- `Chime.swift`, `sound.swift`: playing the unlock sound, and making it
 - `Pill.swift`, `Windows.swift`, `Style.swift`: everything you see
 - `Update.swift`: finding, checking and installing updates
 - `site/`: the website, published by GitHub when `main` changes

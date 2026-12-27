@@ -13,7 +13,10 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unc
     static var all: [AVCaptureDevice] {
         AVCaptureDevice.DiscoverySession(deviceTypes: [.builtInWideAngleCamera, .external, .continuityCamera], mediaType: .video, position: .unspecified).devices
     }
-    static var allowed: Bool { AVCaptureDevice.authorizationStatus(for: .video) == .authorized }
+    static var status: AVAuthorizationStatus { AVCaptureDevice.authorizationStatus(for: .video) }
+    static var allowed: Bool { status == .authorized }
+    /// Whether the camera may be used, asking first if macOS hasn't asked yet. It forgets the answer after an update.
+    static func ask() async -> Bool { status == .notDetermined ? await AVCaptureDevice.requestAccess(for: .video) : allowed }
 
     /// Gets the camera set up without turning it on, so starting it later is quick.
     func prepare(_ id: String) { queue.async { [self] in _ = setUp(id) } }

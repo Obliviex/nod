@@ -58,27 +58,57 @@ struct LessonView: View {
     let shared: Shared
     let onDone: ([[Float]]) -> Void
     @StateObject private var lesson = Lesson()
+    /// Why there is nothing to see, or nil when the camera works.
+    @Kept private var trouble: Trouble?
+    @Kept private var attempt = 0
+    enum Trouble { case notAllowed, noPicture, noModel }
 
     var body: some View {
         VStack(spacing: 18) {
             ZStack {
-                CameraPreview(session: shared.unlocker.session.session).frame(width: 220, height: 220).clipShape(Circle())
+                if trouble != nil { Image(systemName: "video.slash.fill").font(.system(size: 52, weight: .bold)).foregroundStyle(.white.opacity(0.6)).accessibilityHidden(true) }
+                CameraPreview(session: shared.unlocker.session.session).frame(width: 220, height: 220).clipShape(Circle()).opacity(trouble == nil ? 1 : 0)
                 ForEach(0..<8) { i in
                     Circle().trim(from: 0.008, to: 0.117).stroke(lesson.parts.contains(i) ? AnyShapeStyle(Tone.mint) : AnyShapeStyle(.white.opacity(0.18)), style: StrokeStyle(lineWidth: 11, lineCap: .round))
                         .rotationEffect(.degrees(Double(i) * 45 - 22.5)).frame(width: 250, height: 250)
                 }.animation(.spring(duration: 0.35, bounce: 0.4), value: lesson.parts).shadow(color: Tone.mint.opacity(lesson.parts.isEmpty ? 0 : 0.5), radius: 10)
             }.frame(height: 262)
-            Text(lesson.done ? "Got it" : lesson.hint).font(.system(size: 17, weight: .bold, design: .rounded))
-            Button("That's enough") { finish() }.buttonStyle(.glass).disabled(!lesson.enough)
+            switch trouble {
+            case nil:
+                Text(lesson.done ? "Got it" : lesson.hint).font(.system(size: 17, weight: .bold, design: .rounded))
+                Button("That's enough") { finish() }.buttonStyle(.glass).disabled(!lesson.enough)
+            case .notAllowed:
+                explain("Nod isn't allowed to use the camera", "Turn Nod on in the Camera list. Already on? Turn it off and on again. macOS forgets this after an update.")
+                Button("Open the Camera list") { openPrivacy("Privacy_Camera") }.buttonStyle(.glass)
+            case .noPicture:
+                explain("No picture from the camera", "Another app may be using it. You can pick a different camera on the Recognition page.")
+                Button("Try again") { shared.unlocker.session.stop(); attempt += 1 }.buttonStyle(.glass)
+            case .noModel:
+                explain("The face model didn't load", "Download Nod again to fix this.")
+            }
         }
-        .task {
-            guard let reader = shared.unlocker.faceReader else { return }
+        // allowed in System Settings in the meantime
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in if trouble == .notAllowed, Camera.allowed { attempt += 1 } }
+        .task(id: attempt) {
+            guard let reader = shared.unlocker.faceReader else { trouble = .noModel; return }
+            guard await Camera.ask() else { trouble = .notAllowed; return }
+            trouble = nil
+            let patience = Task { try await Task.sleep(for: .seconds(6)); trouble = .noPicture }
+            defer { patience.cancel() }
             for await look in shared.unlocker.looks(reader, smallest: 0.12, checks: true, endless: true) {
+                patience.cancel()
+                trouble = nil
                 lesson.add(look)
                 if lesson.done { finish(); break }
             }
         }
         .onDisappear { shared.unlocker.session.stop() }
+    }
+    private func explain(_ title: String, _ more: String) -> some View {
+        VStack(spacing: 6) {
+            Text(title).font(.system(size: 17, weight: .bold, design: .rounded))
+            Text(more).font(.system(size: 13, design: .rounded)).foregroundStyle(.white.opacity(0.75))
+        }.multilineTextAlignment(.center).frame(width: 270).fixedSize(horizontal: false, vertical: true)
     }
     private func finish() { shared.unlocker.session.stop(); onDone(lesson.samples) }
 }
@@ -202,6 +232,9 @@ struct Settings: View {
     @Kept private var trying: String?
     @Kept private var sure = false
     @Kept private var newPassword = false
+    @Kept private var renaming: UUID?
+    @Kept private var renameOpen = false
+    @Kept private var newName = ""
     @Kept private var page = 0
     @Kept private var tick = 0
 
@@ -283,7 +316,7 @@ struct Settings: View {
             Section("Animation") {
                 Picker("Style", selection: $prefs.style) { ForEach(PillStyle.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented)
                 Button("Preview") { unlocker.preview() }.disabled(prefs.style == .none)
-                Toggle("Play a sound", isOn: $prefs.sound)
+                Toggle("Play a sound when it unlocks", isOn: $prefs.sound).onChange(of: prefs.sound) { _, on in if on { unlocker.chime.play() } }
                 Toggle("Light up the edges of the screen when it's dark", isOn: $prefs.edgeLight)
             }
             Section {
@@ -302,11 +335,14 @@ struct Settings: View {
             Section {
                 ForEach(vault.people) { person in
                     HStack {
-                        TextField("Name", text: Binding(get: { person.name }, set: { name in change(person) { $0.name = name } })).labelsHidden()
+                        Text(person.name).lineLimit(1)
+                        Button("Rename \(person.name)", systemImage: "pencil") { rename(person) }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Rename")
+                        Spacer()
                         if person.outdated { Button("Scan again") { learn(person.id) }.buttonStyle(.glass) }
                         else { Text("\(person.samples.count) \(person.samples.count == 1 ? "look" : "looks")").foregroundStyle(.secondary) }
                         Toggle("On", isOn: Binding(get: { person.on }, set: { on in change(person) { $0.on = on } })).labelsHidden().toggleStyle(.switch)
                         Menu("More", systemImage: "ellipsis.circle") {
+                            Button("Rename…") { rename(person) }
                             if !person.outdated { Button("Add glasses, a hat or other light…") { learn(person.id) } }
                             Button("Delete", role: .destructive) { act { try vault.save(vault.people.filter { $0.id != person.id }) } }
                         }.labelStyle(.iconOnly).menuStyle(.borderlessButton).fixedSize()
@@ -319,6 +355,18 @@ struct Settings: View {
                 if let trying { Text(trying).monospacedDigit() }
             }
         }.onDisappear(perform: stopTest)
+        .alert("Rename this face", isPresented: $renameOpen) {
+            TextField("Name", text: $newName)
+            Button("Save", action: saveName)
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+    private func rename(_ person: Person) { newName = person.name; renaming = person.id; renameOpen = true }
+    /// An empty name keeps the old one.
+    private func saveName() {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, let person = vault.people.first(where: { $0.id == renaming }) else { return }
+        change(person) { $0.name = name }
     }
     /// Someone at an unlocked Mac shouldn't be able to add themselves.
     private func learn(_ id: UUID) { Task { if let p = await shared.openVault("add a face") { problem = p } else { problem = ""; learning = id } } }
@@ -332,6 +380,7 @@ struct Settings: View {
         guard let reader = unlocker.faceReader else { return }
         trying = "Looking…"
         Task {
+            guard await Camera.ask() else { trying = "Nod isn't allowed to use the camera. Turn it on under General."; return }
             var live = Liveness(prefs.strictness)
             for await look in unlocker.looks(reader, smallest: prefs.smallest, checks: true, endless: true) {
                 guard trying != nil else { break }

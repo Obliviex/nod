@@ -5,11 +5,12 @@ cd "$(dirname "$0")"
 app="build/Nod.app"
 rm -rf build
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" build/icon.iconset
-swiftc -O -parse-as-library -swift-version 5 -enable-bare-slash-regex -target arm64-apple-macosx26.0 Style.swift App.swift Windows.swift Pill.swift Unlock.swift Vault.swift Faces.swift Camera.swift Places.swift Update.swift -o "$app/Contents/MacOS/Nod"
+swiftc -O -parse-as-library -swift-version 5 -enable-bare-slash-regex -target arm64-apple-macosx26.0 Style.swift App.swift Windows.swift Pill.swift Unlock.swift Chime.swift Vault.swift Faces.swift Camera.swift Places.swift Update.swift -o "$app/Contents/MacOS/Nod"
 echo 'import CoreML; import Foundation
 let a = CommandLine.arguments; try FileManager.default.moveItem(at: MLModel.compileModel(at: URL(fileURLWithPath: a[1])), to: URL(fileURLWithPath: a[2]))' > build/model.swift
 swift build/model.swift AuraFace.mlpackage "$app/Contents/Resources/AuraFace.mlmodelc"
 swift icon.swift build/icon.png
+swift sound.swift "$app/Contents/Resources/unlock.wav"
 for s in 16 32 128 256 512; do
   sips -z $s $s build/icon.png --out "build/icon.iconset/icon_${s}x${s}.png" >/dev/null
   sips -z $((s*2)) $((s*2)) build/icon.png --out "build/icon.iconset/icon_${s}x${s}@2x.png" >/dev/null

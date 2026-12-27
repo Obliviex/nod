@@ -14,7 +14,7 @@ final class Prefs: ObservableObject {
     @AppStorage("onHover") var onHover = true
     @AppStorage("seconds") var seconds = 8
     @AppStorage("style") var style = PillStyle.original
-    @AppStorage("sound") var sound = false
+    @AppStorage("sound") var sound = true
     @AppStorage("edgeLight") var edgeLight = true
     @AppStorage("camera") var camera = ""
     @AppStorage("closeAfter") var closeAfter = 30 // days without use, 0 for never
@@ -64,6 +64,7 @@ final class Unlocker: ObservableObject {
     let prefs: Prefs, vault: Vault, places: Places
     private let camera = Camera()
     private let reader: FaceReader?
+    let chime = Chime()
     private var round = 0
     private var keyAge = Double.infinity
     private var typing = false
@@ -136,6 +137,7 @@ final class Unlocker: ObservableObject {
     func stop() {
         round += 1
         camera.stop()
+        chime.rest()
         phase = .resting
         dark = false
     }
@@ -150,13 +152,14 @@ final class Unlocker: ObservableObject {
             if let days = Optional(prefs.closeAfter), days > 0, Date().timeIntervalSince(vault.lastUsed) > Double(days) * 86400 { vault.close() }
             guard let reader, pausedBecause == nil else { return }
             phase = .looking
+            if prefs.sound { chime.prepare() }
             let answer = await search(reader, mine)
             guard mine == round else { return }
             camera.stop()
             dark = false
             switch answer {
             case .success(let person): await unlock(as: person, mine)
-            case .failure(let problem): phase = .failed(problem.text); rest(mine, after: 2.5)
+            case .failure(let problem): phase = .failed(problem.text); chime.rest(); rest(mine, after: 2.5)
             }
         }
     }
@@ -207,7 +210,7 @@ final class Unlocker: ObservableObject {
             if !LockScreen.isUp {
                 vault.used()
                 phase = .welcome(person.name)
-                if prefs.sound { NSSound(named: "Glass")?.play() }
+                if prefs.sound { chime.play() }
                 return rest(round, after: 1.6)
             }
             try? await Task.sleep(for: .milliseconds(25))
@@ -229,6 +232,7 @@ final class Unlocker: ObservableObject {
             for (next, wait) in [(Phase.looking, 1.8), (.welcome(vault.people.first?.name ?? "you"), 1.8), (.looking, 1.2), (.failed("Didn't recognize you"), 1.8), (.resting, 0)] {
                 guard mine == round else { return }
                 phase = next
+                if case .welcome = next, prefs.sound { chime.play() }
                 try? await Task.sleep(for: .seconds(wait))
             }
         }
